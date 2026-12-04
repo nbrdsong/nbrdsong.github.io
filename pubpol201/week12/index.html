@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weillland Trade Committee</title>
+<style>
+  :root{--bg:#0B1622;--fg:#E6EDF3;--dim:#BCCAD8;--faint:#8296A8;--gold:#FFCB05;
+        --blue:#6FB3F2;--green:#4FB477;--red:#E0745C;--amber:#E8A33D;
+        --panel:#121F2E;--line:#22374d}
+  *{box-sizing:border-box}
+  body{margin:0 auto;max-width:780px;padding:18px;background:var(--bg);color:var(--fg);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  h1{font-size:1.3rem;color:var(--gold);border-bottom:4px solid var(--gold);
+     display:inline-block;padding-bottom:.1em;margin:0 0 .5em}
+  h2{font-size:1.08rem;color:var(--gold);margin:0 0 .4em}
+  h3{font-size:.97rem;color:var(--gold);margin:1.4em 0 .35em}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+         padding:16px;margin:12px 0}
+  .hidden{display:none !important}
+  .note{color:var(--dim);font-size:.85rem}
+  .tiny{color:var(--faint);font-size:.78rem}
+  .body{color:#D4DFEA;font-size:.94rem}
+  .warn{color:var(--amber);font-size:.88rem;margin-top:10px}
+  .prompt{border-left:3px solid var(--blue);padding:10px 13px;margin:14px 0;
+          color:#D4DFEA;font-size:.9rem;background:#0d1a27}
+  .memo{border:1px solid var(--amber);border-radius:8px;padding:14px 16px;margin:14px 0;
+        background:#1a1608;color:#E9DFC4;font-size:.93rem}
+  .fb{border-radius:8px;padding:10px 13px;margin:10px 0;font-size:.9rem}
+  .fb.ok{border:1px solid var(--green);background:#0f2219;color:#CFE9D8}
+  .fb.no{border:1px solid var(--red);background:#2a1512;color:#F2D3CC}
+  .fb b{color:inherit}
+  .big.right{border-color:var(--green);background:#0f2219}
+  .big.wrong{border-color:var(--red);opacity:.6}
+  .memo .hdr{color:var(--amber);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;
+             margin-bottom:8px}
+  input[type=text],select,textarea{padding:9px;background:#08111b;border:1px solid var(--line);
+       border-radius:6px;color:var(--fg);font-family:inherit;font-size:.95rem}
+  textarea{width:100%;min-height:120px;resize:vertical;line-height:1.45}
+  select{padding:6px 8px;font-size:.88rem}
+  select:disabled{opacity:.35}
+  button{font-family:inherit;cursor:pointer}
+  .go{background:var(--gold);color:#0B1622;border:none;border-radius:8px;
+      padding:11px 20px;font-size:1rem;font-weight:700}
+  .alt{background:transparent;color:var(--blue);border:1px solid var(--line)}
+  .nav{display:flex;gap:8px;margin-top:18px}
+  .big{display:block;width:100%;text-align:left;background:transparent;color:var(--fg);
+       border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;font-size:.97rem}
+  .big:hover{border-color:var(--blue)}
+  .big.on{border-color:var(--gold);background:#1a2433}
+  .big b{color:var(--fg)} .big .sub{display:block;color:var(--dim);font-size:.87rem;margin-top:3px}
+
+  table.grid{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem}
+  table.grid th,table.grid td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+  table.grid th:first-child,table.grid td:first-child{text-align:left}
+  table.grid th{color:var(--faint);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+  table.grid input[type=radio],table.grid input[type=checkbox]{width:19px;height:19px;accent-color:var(--gold)}
+  table.facts{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}
+  table.facts td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+  table.facts td:first-child{color:var(--gold);font-weight:600;white-space:nowrap;padding-right:14px}
+  ul.tight{margin:.3em 0;padding-left:1.3em} ul.tight li{margin:.15em 0}
+  .step{color:var(--faint);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+
+  code#runcode{display:block;background:#08111b;border:1px solid var(--line);border-radius:6px;
+    padding:10px;color:var(--blue);font-size:.72rem;word-break:break-all;margin:8px 0;
+    max-height:180px;overflow:auto;text-align:left}
+  .reset{margin-top:24px;text-align:center}
+  .reset a{color:var(--faint);font-size:.78rem;cursor:pointer;text-decoration:underline}
+  @media (max-width:560px){ table.grid{font-size:.8rem} table.grid th,table.grid td{padding:6px 3px} }
+</style>
+</head>
+<body>
+<h1>Weillland Trade Committee</h1>
+
+<!-- INTRO + NAMES -->
+<section id="s0" class="panel">
+  <h2>A new government</h2>
+  <p class="body">The Emperor of Weillland has no interest in policy. The Emperor is mostly
+  interested in playing golf and renovating the Imperial Palace.</p>
+  <p class="body">Someone has to run the economy. The Emperor has appointed a committee of recent
+  graduates from the nation's most prestigious policy school to set Weillland's trade and fiscal
+  policy.</p>
+  <p class="body"><b style="color:var(--gold)">That's you. Congrats!</b></p>
+  <p class="body">Your job is to design Weillland's trade policy, and decide what happens to the
+  people it affects.</p>
+
+  <h3>Who is on the committee?</h3>
+  <p class="note">Enter the names of everyone in your group.</p>
+  <div id="nameRows" style="margin:10px 0 14px"></div>
+  <button class="go alt" onclick="addNameRow()" style="padding:7px 14px;font-size:.85rem">Add another</button>
+  <div class="nav"><button class="go" onclick="next()">Begin</button></div>
+</section>
+
+<!-- PRIMER -->
+<section id="s1" class="panel hidden">
+  <h2>Before you start: comparative advantage</h2>
+  <p class="body">A country has a <b>comparative advantage</b> in a good when it gives up less to
+  make it than other countries do. Botswana could build airplane parts, but it gives up far less
+  by mining diamonds and buying the parts from its neighbors.</p>
+  <p class="body">Comparative advantage comes from what a country has <b>more of, relative to
+  other countries</b>: land, energy, a kind of worker, infrastructure. If Weillland has more of
+  what an industry needs than its trading partners do, it can make that good at a lower
+  opportunity cost.</p>
+  <div class="prompt">For each of Weillland's five industries, you'll see what Weillland has
+  compared with other countries. Rate its comparative advantage, then decide whether that industry
+  gains or loses under free trade. If an answer is off, you'll get a hint and can try again.</div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Start</button></div>
+</section>
+
+<!-- ONE INDUSTRY (reused for all five) -->
+<section id="s2" class="panel hidden">
+  <div class="step" id="indStep"></div>
+  <h2 id="indName"></h2>
+  <div class="prompt" style="margin-top:6px"><b>Compared with other countries, Weillland has:</b>
+    <ul class="tight" id="indTraits" style="margin-top:.5em"></ul></div>
+
+  <h3>How strong is Weillland's comparative advantage here?</h3>
+  <div id="caOpts"></div>
+  <div id="caFb"></div>
+
+  <div id="glWrap" class="hidden">
+    <h3>Under free trade, does this industry gain or lose?</h3>
+    <div id="glOpts"></div>
+    <div id="glFb"></div>
+  </div>
+  <div class="warn hidden" id="w2">Get both answers before moving on.</div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Continue</button></div>
+</section>
+
+<!-- Q3 + Q4 -->
+<section id="s3" class="panel hidden">
+  <h2>Trade policy</h2>
+  <div class="prompt">Choose Weillland's trade policy.</div>
+  <div id="q3"></div>
+
+  <div id="q4wrap" class="hidden">
+    <h3>Which industries do you protect, how, and why?</h3>
+    <p class="note">Check each industry you protect, then choose the tool and the main reason.</p>
+    <table class="grid" id="q4"></table>
+    <div id="tgoalWrap" class="hidden" style="margin-top:16px">
+      <div class="prompt">You are using at least one tariff. What is the main goal of your
+      tariffs?</div>
+      <div id="tgoal"></div>
+    </div>
+  </div>
+  <div class="warn hidden" id="w3"></div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Continue</button></div>
+</section>
+
+<!-- Q5 -->
+<section id="s4" class="panel hidden">
+  <h2>Domestic social policy</h2>
+  <div class="prompt">Your trade policy will create losers. What happens to them?</div>
+  <div id="q5"></div>
+  <div class="warn hidden" id="w4">Choose one.</div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Continue</button></div>
+</section>
+
+<!-- DEFICIT MEMO -->
+<section id="s5" class="panel hidden">
+  <h2>A memo from the Minister of Finance</h2>
+  <div class="memo">
+    <div class="hdr">Ministry of Finance &middot; urgent</div>
+    Weillland imports more from its neighbor Ostrovia than it sells to Ostrovia. We are running a
+    <b>trade deficit</b> with them, and our wealth is flowing out of the country. Meanwhile,
+    <b>factory employment has fallen</b> every year for a decade. A 25% tariff on everything from
+    Ostrovia would close the deficit and bring the factory jobs back.
+  </div>
+  <div class="prompt">Reply to the Minister in 2 to 3 sentences. Is the Minister right?</div>
+  <textarea id="memo"></textarea>
+  <div class="warn hidden" id="w5">Write a reply.</div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Continue</button></div>
+</section>
+
+<!-- Q6 -->
+<section id="s6" class="panel hidden">
+  <h2>Justification</h2>
+  <div class="prompt">Which ethical framework best justifies your package?</div>
+  <div id="q6"></div>
+  <div class="warn hidden" id="w6">Choose one.</div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Continue</button></div>
+</section>
+
+<!-- Q7 -->
+<section id="s7" class="panel hidden">
+  <h2>Putting it together</h2>
+  <div id="summary" class="note" style="margin-bottom:10px"></div>
+  <div class="prompt">In 3 to 5 sentences, explain how your trade policy, social policy, and
+  ethical framework fit together.</div>
+  <textarea id="why" style="min-height:150px"></textarea>
+  <div class="warn hidden" id="w7">Write your explanation.</div>
+  <div class="nav"><button class="go alt" onclick="back()">Back</button>
+    <button class="go" onclick="next()">Finish</button></div>
+</section>
+
+<!-- SUBMIT -->
+<section id="s8" class="panel hidden" style="text-align:center">
+  <h2>Your policy is ready for the Emperor</h2>
+    <div id="final" class="body" style="text-align:left;margin:14px 0"></div>
+  <a id="formLink" target="_blank" rel="noopener" class="go"
+     style="display:inline-block;text-decoration:none;padding:13px 32px;font-size:1.05rem">Submit</a>
+  <div id="formHint" class="tiny hidden" style="margin-top:10px"></div>
+  <code id="runcode" class="hidden"></code>
+  <div class="nav" style="justify-content:center"><button class="go alt" onclick="back()">Back</button></div>
+</section>
+
+<div class="reset"><a onclick="startOver()">Start over</a></div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  FORM_URL:   "https://docs.google.com/forms/d/e/1FAIpQLSeq-qmx8QcXmgOzLnJ4QgVx8y2wZRxe40EN-NcG9HlJhfTupw/viewform",
+  FIELD_CODE: "entry.1803102838",
+  NAME_ROWS:  4,
+  STORE_KEY:  "weillland-trade-v2"
+};
+
+const CA_OPTS = [{key:"S", label:"Strong"}, {key:"M", label:"Moderate"}, {key:"W", label:"Weak"}];
+const GL_OPTS = [{key:"G", label:"Gains"}, {key:"L", label:"Loses"},
+                 {key:"X", label:"Mixed", sub:"Some producers gain, others lose"}];
+
+const IND = [
+ {key:"steel", name:"Steel production",
+  traits:["more iron ore and scrap metal than most of its trading partners",
+          "cheaper energy than most other countries (steelmaking uses a lot of it)",
+          "a large, skilled industrial workforce",
+          "rail lines and ports that move heavy goods cheaply"],
+  ca:"S",
+  caWhy:"Steel needs iron, energy, skilled industrial labor and cheap transport, and Weillland has more of each than most of its trading partners. Weillland gives up less to make steel than other countries do.",
+  caHint:{M:"Look at the list again. Is there anything steel needs that Weillland is short on, compared with other countries?",
+          W:"Weak would mean other countries give up less to make steel. What does steel need, and does Weillland have more or less of it than other countries?"},
+  gl:"G",
+  glWhy:"With no trade barriers, Weillland's steelmakers can sell to the whole world, and foreign steel can't undercut them at home.",
+  glHint:{L:"An industry loses under free trade when foreign producers can make the good more cheaply. Is that true for steel?",
+          X:"Is there any part of steelmaking where foreign producers have the edge over Weillland?"}},
+ {key:"coal", name:"Coal mining",
+  traits:["coal reserves in the ground",
+          "but higher costs to dig the coal out than in the major coal-exporting countries",
+          "and higher costs to move it to buyers"],
+  ca:"W",
+  caWhy:"Having coal is not the same as having an advantage in coal. Countries with cheaper mining and transport can deliver coal for less, so Weillland gives up more to produce it than they do.",
+  caHint:{S:"Having a resource isn't enough. What does it cost Weillland to get that coal to buyers, compared with other countries?",
+          M:"Is there anything on the list that makes Weillland's coal cheaper than other countries' coal?"},
+  gl:"L",
+  glWhy:"Imported coal is cheaper than Weillland's, so under free trade buyers switch to it and Weillland's mines lose business. Mining towns carry most of that cost.",
+  glHint:{G:"If foreign coal costs less to deliver, who would buy Weillland's?",
+          X:"Can any of Weillland's coal producers match foreign prices?"}},
+ {key:"farm", name:"Farming",
+  traits:["better climate and soil than most of its trading partners",
+          "more low-skilled and seasonal workers, relative to its size, than most other countries"],
+  ca:"S",
+  caWhy:"Farming needs good land and plenty of seasonal labor, and Weillland has more of both than most countries.",
+  caHint:{M:"Is there anything farming needs that Weillland is short on, compared with other countries?",
+          W:"Compare Weillland's land and labor with other countries'. Which way does that cut?"},
+  gl:"G",
+  glWhy:"Weillland's farms can sell abroad, and food imports can't undercut them at home. Like land-rich farmers in the Americas during the first era of globalization, they win when markets open.",
+  glHint:{L:"An industry loses under free trade when foreign producers can make the good more cheaply. Is that true for farming here?",
+          X:"Is there any part of farming where foreign producers have the edge over Weillland?"}},
+ {key:"auto", name:"Auto manufacturing",
+  traits:["a skilled and mid-skilled workforce, about the same as other car-producing countries",
+          "established supplier networks and logistics, also about the same as competitors",
+          "nothing that makes cars especially cheap or especially costly to build here"],
+  ca:"M",
+  caWhy:"Weillland can build cars competitively, but it has nothing other car-producing countries lack, and lacks nothing they have. It gives up about as much to make cars as they do.",
+  caHint:{S:"What does Weillland have for making cars that other countries don't?",
+          W:"Is Weillland short on anything car-making needs, compared with other countries?"},
+  gl:"X",
+  glWhy:"With no clear edge either way, some of Weillland's carmakers will win export sales and others will lose ground to imports. Which ones depends on things this list doesn't show, like the kinds of cars they make.",
+  glHint:{G:"Gaining from free trade usually takes a clear edge over foreign producers. Does Weillland have one in cars?",
+          L:"Losing usually means foreign producers have a clear edge. Do they, in cars?"}},
+ {key:"semi", name:"Semiconductor fabrication",
+  traits:["some high-skilled engineers and R&D, but fewer than the leading chip-making countries",
+          "weaker precision manufacturing than its competitors"],
+  ca:"W",
+  caWhy:"Chips need many highly specialized engineers and precision manufacturing. Weillland has fewer engineers and weaker manufacturing than the countries that lead the industry, so it gives up more to make chips than they do.",
+  caHint:{S:"Compare Weillland's engineers and precision manufacturing with the leading chip-making countries'.",
+          M:"Is Weillland about even with competitors here, or behind them?"},
+  gl:"L",
+  glWhy:"Foreign chips are cheaper and better, so Weillland's chipmakers struggle without protection. This is the industry where arguments for protection, like national security or helping a developing industry, come up most. You'll decide on those next.",
+  glHint:{G:"If foreign chipmakers are ahead, who buys Weillland's chips?",
+          X:"Can any of Weillland's chipmakers match foreign producers?"}}
+];
+
+const TOOLS   = [["tariff","Tariff"],["quota","Quota or import ban"],["reg","Regulation"]];
+const MOTIVES = [["infant","Protect a developing industry"],["security","National security"],
+                 ["wages","Protect jobs and wages"],["revenue","Raise revenue"],
+                 ["foreign","Foreign policy leverage"]];
+const TRADE   = [{key:"A", label:"A. Free trade",     sub:"Remove barriers. Weillland specializes where it has comparative advantage."},
+                 {key:"B", label:"B. Restrict trade", sub:"Protect one or more industries from foreign competition."}];
+const TGOAL   = [{key:"revenue", label:"Raise revenue for the government"},
+                 {key:"protect", label:"Shift buyers to domestic producers"},
+                 {key:"both",    label:"Both"}];
+const SOCIAL  = {
+  A:[{key:"A", label:"A. Open trade + social safety net", sub:"Tax the winners and redistribute to compensate the losers."},
+     {key:"B", label:"B. Open trade + free market",       sub:"No redistribution. The losers bear the adjustment."}],
+  B:[{key:"C", label:"C. Protectionism + domestic support", sub:"Restrict trade, and subsidize or compensate affected groups."},
+     {key:"D", label:"D. Protectionism + free market",      sub:"Restrict trade, with no added domestic support."}]
+};
+const ETHIC   = [{key:"util",  label:"Utilitarian",             sub:"The best package maximizes total welfare."},
+                 {key:"rawls", label:"Rawlsian",                sub:"The best package does the most for the worst-off."},
+                 {key:"lib",   label:"Libertarian / Nozickian", sub:"The best package respects free exchange and property rights."}];
+
+/* ================= STATE ================= */
+const $ = id => document.getElementById(id);
+const show = (id,on=true) => $(id).classList.toggle("hidden", !on);
+const LAST = 8;   // 0 names, 1 primer, 2 industries, 3 trade, 4 social, 5 memo, 6 ethic, 7 why, 8 submit
+let S = fresh();
+function fresh(){
+  const blank = {}; IND.forEach(i => blank[i.key] = {ca:"", gl:"", caMiss:0, glMiss:0, caTried:[], glTried:[]});
+  return {screen:0, ind:0, names:[], answers:blank, trade:"", restrict:{}, tgoal:"",
+          social:"", memo:"", ethic:"", why:""};
+}
+function save(){ try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(CONFIG.STORE_KEY));
+       if (s && typeof s.screen === "number") S = Object.assign(fresh(), s); }catch(e){}
+}
+
+/* ================= NAMES ================= */
+function addNameRow(f="", l=""){
+  const r = document.createElement("div");
+  r.style.cssText = "display:flex;gap:8px;margin-bottom:8px";
+  r.innerHTML = `<input type="text" class="fn" placeholder="First name" style="flex:1">
+                 <input type="text" class="ln" placeholder="Last name" style="flex:1">`;
+  r.querySelector(".fn").value = f; r.querySelector(".ln").value = l;
+  $("nameRows").appendChild(r);
+}
+function readNames(){
+  const out = [];
+  document.querySelectorAll("#nameRows > div").forEach(r => {
+    const n = (r.querySelector(".fn").value.trim() + " " + r.querySelector(".ln").value.trim()).trim();
+    if (n) out.push(n);
+  });
+  return out;
+}
+function fillNames(){
+  $("nameRows").innerHTML = "";
+  for (let i = 0; i < Math.max(CONFIG.NAME_ROWS, S.names.length); i++){
+    const parts = (S.names[i] || "").split(" ");
+    addNameRow(parts[0] || "", parts.slice(1).join(" "));
+  }
+}
+
+/* ================= INDUSTRY PAGE ================= */
+// a question that has to be answered correctly: wrong picks get a hint and stay greyed out
+function checkedList(boxId, fbId, opts, ind, field){
+  const a = S.answers[ind.key], right = ind[field], done = a[field] === right;
+  const tried = a[field + "Tried"];
+  const box = $(boxId); box.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    let cls = "big";
+    if (done && o.key === right) cls += " right";
+    else if (tried.includes(o.key)) cls += " wrong";
+    b.className = cls;
+    b.innerHTML = `<b>${o.label}</b>` + (o.sub ? `<span class="sub">${o.sub}</span>` : "");
+    b.disabled = done;
+    b.onclick = () => {
+      if (o.key === right) a[field] = right;
+      else if (!tried.includes(o.key)) { tried.push(o.key); a[field + "Miss"]++; }
+      save(); renderIndustry(o.key === right ? null : {field, pick:o.key});
+    };
+    box.appendChild(b);
+  });
+  const fb = $(fbId);
+  const label = opts.find(o => o.key === right).label;
+  if (done) fb.innerHTML = `<div class="fb ok"><b>${label}.</b> ${ind[field + "Why"]}</div>`;
+  else fb.innerHTML = "";
+}
+function renderIndustry(wrong){
+  const ind = IND[S.ind], a = S.answers[ind.key];
+  $("indStep").textContent = `Industry ${S.ind + 1} of ${IND.length}`;
+  $("indName").textContent = ind.name;
+  $("indTraits").innerHTML = ind.traits.map(t => `<li>${t}</li>`).join("");
+  checkedList("caOpts", "caFb", CA_OPTS, ind, "ca");
+  const caDone = a.ca === ind.ca;
+  show("glWrap", caDone);
+  if (caDone) checkedList("glOpts", "glFb", GL_OPTS, ind, "gl");
+  if (wrong){
+    const hint = ind[wrong.field + "Hint"][wrong.pick];
+    $(wrong.field === "ca" ? "caFb" : "glFb").innerHTML = `<div class="fb no"><b>Not quite.</b> ${hint}</div>`;
+  }
+  show("w2", false);
+}
+const industryDone = i => S.answers[IND[i].key].ca === IND[i].ca && S.answers[IND[i].key].gl === IND[i].gl;
+
+/* ================= CHOICE LISTS ================= */
+function choiceList(id, opts, field, after){
+  const box = $(id); box.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "big" + (S[field]===o.key ? " on" : "");
+    b.innerHTML = `<b>${o.label}</b>` + (o.sub ? `<span class="sub">${o.sub}</span>` : "");
+    b.onclick = () => { S[field] = o.key; save(); choiceList(id, opts, field, after); if (after) after(); };
+    box.appendChild(b);
+  });
+}
+
+/* ================= TRADE POLICY ================= */
+function buildRestrict(){
+  let h = "<thead><tr><th>Industry</th><th>Protect</th><th>Tool</th><th>Main reason</th></tr></thead><tbody>";
+  IND.forEach(ind => {
+    const r = S.restrict[ind.key] || {on:false, tool:"", why:""};
+    const opt = (list, cur) => `<option value="">Choose</option>` +
+      list.map(x => `<option value="${x[0]}" ${cur===x[0]?"selected":""}>${x[1]}</option>`).join("");
+    h += `<tr><td>${ind.name}</td>
+      <td><input type="checkbox" ${r.on?"checked":""} onchange="setR('${ind.key}','on',this.checked)"></td>
+      <td><select ${r.on?"":"disabled"} onchange="setR('${ind.key}','tool',this.value)">${opt(TOOLS, r.tool)}</select></td>
+      <td><select ${r.on?"":"disabled"} onchange="setR('${ind.key}','why',this.value)">${opt(MOTIVES, r.why)}</select></td></tr>`;
+  });
+  $("q4").innerHTML = h + "</tbody>";
+  refreshTariff();
+}
+function setR(k, f, v){
+  S.restrict[k] = S.restrict[k] || {on:false, tool:"", why:""};
+  S.restrict[k][f] = v;
+  save();
+  if (f === "on") buildRestrict(); else refreshTariff();
+}
+const restricted = () => IND.filter(i => S.restrict[i.key] && S.restrict[i.key].on);
+const usesTariff = () => S.trade === "B" && restricted().some(i => S.restrict[i.key].tool === "tariff");
+function refreshTariff(){
+  show("tgoalWrap", usesTariff());
+  choiceList("tgoal", TGOAL, "tgoal");
+}
+function onTrade(){
+  show("q4wrap", S.trade === "B");
+  // a social policy chosen under the other trade policy no longer applies
+  if (S.social && S.trade && !SOCIAL[S.trade].some(o => o.key === S.social)) { S.social = ""; save(); }
+  if (S.trade === "B") buildRestrict();
+}
+
+/* ================= NAVIGATION ================= */
+function render(){
+  for (let i = 0; i <= LAST; i++) show("s"+i, i === S.screen);
+  document.querySelectorAll(".warn").forEach(w => w.classList.add("hidden"));
+  const s = S.screen;
+  if (s === 0) fillNames();
+  if (s === 2) renderIndustry();
+  if (s === 3){ choiceList("q3", TRADE, "trade", onTrade); onTrade(); }
+  if (s === 4) choiceList("q5", SOCIAL[S.trade], "social");
+  if (s === 5) $("memo").value = S.memo;
+  if (s === 6) choiceList("q6", ETHIC, "ethic");
+  if (s === 7){ $("summary").innerHTML = summaryHTML(); $("why").value = S.why; }
+  if (s === 8) finish();
+  window.scrollTo(0, 0);
+}
+function warn(id, msg){ if (msg) $(id).textContent = msg; show(id, true); }
+
+function next(){
+  const s = S.screen;
+  if (s === 0){
+    S.names = readNames();
+    if (!S.names.length){ alert("Enter at least one name."); return; }
+  }
+  if (s === 2){
+    if (!industryDone(S.ind)) return warn("w2");
+    if (S.ind < IND.length - 1){ S.ind++; save(); render(); return; }
+  }
+  if (s === 3){
+    if (!S.trade) return warn("w3", "Choose a trade policy.");
+    if (S.trade === "B"){
+      const r = restricted();
+      if (!r.length) return warn("w3", "Check at least one industry to protect, or choose free trade.");
+      if (r.some(i => !S.restrict[i.key].tool || !S.restrict[i.key].why))
+        return warn("w3", "Choose a tool and a reason for every industry you protect.");
+      if (usesTariff() && !S.tgoal) return warn("w3", "Choose the main goal of your tariffs.");
+    }
+  }
+  if (s === 4 && !S.social) return warn("w4");
+  if (s === 5){ S.memo = $("memo").value.trim(); if (!S.memo) return warn("w5"); }
+  if (s === 6 && !S.ethic) return warn("w6");
+  if (s === 7){ S.why = $("why").value.trim(); if (!S.why) return warn("w7"); }
+  S.screen = Math.min(LAST, s + 1); save(); render();
+}
+function back(){
+  // keep typed text when stepping back
+  if (S.screen === 5) S.memo = $("memo").value.trim();
+  if (S.screen === 7) S.why = $("why").value.trim();
+  if (S.screen === 2 && S.ind > 0){ S.ind--; save(); render(); return; }
+  if (S.screen === 3) S.ind = IND.length - 1;
+  S.screen = Math.max(0, S.screen - 1); save(); render();
+}
+function startOver(){
+  if (!confirm("Start over? Everything your group has entered will be cleared.")) return;
+  try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+  S = fresh(); render();
+}
+
+/* ================= OUTPUT ================= */
+const lab  = (list, key) => (list.find(o => o.key === key) || {}).label || "";
+const pair = (list, key) => (list.find(x => x[0] === key) || [])[1] || "";
+function tradeText(){
+  if (S.trade === "A") return "Free trade";
+  return "Restrict trade: " + restricted().map(i =>
+    `${i.name} (${pair(TOOLS, S.restrict[i.key].tool).toLowerCase()}, ${pair(MOTIVES, S.restrict[i.key].why).toLowerCase()})`).join("; ");
+}
+function summaryHTML(){
+  return `<b>Trade:</b> ${tradeText()}<br>` +
+         (usesTariff() ? `<b>Tariff goal:</b> ${lab(TGOAL, S.tgoal)}<br>` : "") +
+         `<b>Social policy:</b> ${lab(SOCIAL[S.trade], S.social)}<br>` +
+         `<b>Framework:</b> ${lab(ETHIC, S.ethic)}`;
+}
+const clean = t => (t || "").replace(/[|\n\r]+/g, " ").replace(/\s+/g, " ").trim();
+function buildCode(){
+  const out = ["TRD2",
+    "NAMES=" + S.names.join("/"),
+    // wrong tries per industry before the right answer, comparative advantage/gain-lose
+    "MISSES=" + IND.map(i => i.key + ":" + S.answers[i.key].caMiss + "/" + S.answers[i.key].glMiss).join(","),
+    "TRADE=" + S.trade];
+  if (S.trade === "B"){
+    out.push("RESTRICT=" + restricted().map(i => i.key + ":" + S.restrict[i.key].tool + ":" + S.restrict[i.key].why).join(","));
+    if (usesTariff()) out.push("TGOAL=" + S.tgoal);
+  }
+  out.push("SOCIAL=" + S.social, "MEMO=" + clean(S.memo), "ETHIC=" + S.ethic, "WHY=" + clean(S.why));
+  return out.join(" | ");
+}
+function finish(){
+  $("final").innerHTML = `<b>Committee:</b> ${S.names.join(", ")}<br>` + summaryHTML();
+  const code = buildCode();
+  $("runcode").textContent = code;
+  const url = CONFIG.FORM_URL + "?usp=pp_url&" + CONFIG.FIELD_CODE + "=" + encodeURIComponent(code);
+  $("formLink").href = url;
+  const long = url.length > 1900;
+  show("formHint", long); show("runcode", long);
+  if (long) $("formHint").textContent = "If the form opens empty, copy this code and paste it into the form.";
+}
+
+/* ================= START ================= */
+window.addEventListener("DOMContentLoaded", () => { load(); render(); });
+</script>
+</body>
+</html>
